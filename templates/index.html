@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>gutbud – Microbiome & Probiotic Diary</title>
+    <meta name="description" content="Track plant biodiversity, probiotic fermented foods, polyphenols, and UPF audits inspired by Dr. Tim Spector's Zoe microbiome research.">
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/css/custom.css">
+</head>
+<body class="min-h-screen pb-12 antialiased selection:bg-emerald-500 selection:text-slate-900">
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80 px-4 py-3 sm:px-8">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <span class="text-xl">🥑</span>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                        gutbud <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">v1.0</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Microbiome Biodiversity & Probiotic Auditor</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span id="fasting-status-badge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                    ⏳ Log Overnight Fast
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
+
+        <!-- Philosophy Banner -->
+        <div class="glass-card rounded-3xl p-4 sm:p-6 bg-gradient-to-r from-emerald-950/30 via-slate-900/50 to-purple-950/30 border border-emerald-500/20 relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Dr. Tim Spector Zoe Philosophy</span>
+                    <h2 class="text-lg font-bold text-slate-100 mt-0.5">Focus on Food Quality & Biodiversity, Not Calories</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
+                        Feed your 39 trillion gut microbes by eating <strong>30+ unique plants per week</strong>, enjoying <strong>3+ daily fermented probiotics</strong>, and avoiding ultra-processed foods (UPFs).
+                    </p>
+                </div>
+
+                <!-- Gut Rest Fasting Widget -->
+                <div class="bg-slate-950/60 p-3.5 rounded-2xl border border-slate-800 w-full md:w-auto min-w-[220px]">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">🌙 Gut Rest (TRE)</span>
+                        <span id="fasting-hours-display" class="text-xs font-bold text-emerald-400">13h</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input id="fasting-hours-input" type="range" min="8" max="18" step="0.5" value="13" class="w-full accent-emerald-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+                        <button id="save-fasting-btn" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl transition-colors shrink-0">
+                            Log Fast
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            
+            <!-- 1. Plant Biodiversity Wheel (Rolling 7 Days) -->
+            <div class="glass-card rounded-3xl p-5 border border-slate-800 flex flex-col justify-between relative overflow-hidden">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                        🌿 Rolling 7-Day Plants
+                    </h3>
+                    <span id="plant-percent-display" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">0%</span>
+                </div>
+
+                <div class="flex items-center justify-center py-2">
+                    <div class="relative w-28 h-28 flex items-center justify-center">
+                        <svg class="w-full h-full" viewBox="0 0 100 100">
+                            <circle class="text-slate-800" stroke-width="8" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50" />
+                            <circle id="plant-progress-ring" class="text-emerald-500 progress-ring-circle" stroke-width="8" stroke-linecap="round" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50" style="stroke-dasharray: 251.32; stroke-dashoffset: 251.32;" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span id="plant-count-display" class="text-2xl font-extrabold text-white leading-none">0</span>
+                            <span class="text-[9px] font-semibold text-slate-400 mt-1 uppercase tracking-wider">/ 30 Plants</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-2">
+                    <p class="text-[11px] text-slate-400 mb-1.5 font-medium">Unique plants this week:</p>
+                    <div id="unique-plant-tags" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto pr-1">
+                        <span class="text-xs text-slate-500 italic">No plants logged</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Daily Probiotic Tracker -->
+            <div class="glass-card rounded-3xl p-5 border border-slate-800 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                            🧪 Today's Probiotics
+                        </h3>
+                        <span id="probiotic-count-display" class="text-xs font-bold text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20">0 / 3</span>
+                    </div>
+
+                    <p class="text-xs text-slate-400 mb-3">Goal: 3+ fermented live culture foods daily (Kefir, Yogurt, Kimchi, Kraut).</p>
+
+                    <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden mb-3 border border-slate-800">
+                        <div id="probiotic-progress-bar" class="bg-gradient-to-r from-purple-500 to-indigo-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <span class="text-[11px] text-slate-400 font-medium block">Logged Today:</span>
+                        <div id="probiotic-badges-list" class="flex flex-wrap gap-1">
+                            <span class="text-xs text-slate-500 italic">No fermented foods logged</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 pt-2 border-t border-slate-800/60">
+                    <span class="text-[10px] text-purple-300 font-medium block">✨ Microbes protect gut lining.</span>
+                </div>
+            </div>
+
+            <!-- 3. Protein Diversity Tracker -->
+            <div class="glass-card rounded-3xl p-5 border border-slate-800 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                            💪 Protein Sources
+                        </h3>
+                        <span id="protein-count-display" class="text-xs font-bold text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-500/20">0 Sources</span>
+                    </div>
+
+                    <p class="text-xs text-slate-400 mb-3">Includes fermented dairy (kefir/yogurt), legumes, eggs, fish & nuts.</p>
+
+                    <div class="space-y-1">
+                        <span class="text-[11px] text-slate-400 font-medium block">Logged Today:</span>
+                        <div id="protein-badges-list" class="flex flex-wrap gap-1">
+                            <span class="text-xs text-slate-500 italic">No proteins logged</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 pt-2 border-t border-slate-800/60">
+                    <span class="text-[10px] text-sky-300 font-medium block">⚡ Supports tissue repair & satiety.</span>
+                </div>
+            </div>
+
+            <!-- 4. UPF & Polyphenol Audit Overview -->
+            <div class="glass-card rounded-3xl p-5 border border-slate-800 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                            🛡️ Gut Audit
+                        </h3>
+                        <span class="text-xs font-semibold text-slate-400">Today</span>
+                    </div>
+
+                    <div id="upf-alert-box" class="p-2.5 rounded-2xl bg-red-950/30 border border-red-500/30 mb-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">⚠️</span>
+                            <div>
+                                <h4 class="text-xs font-bold text-red-300">UPF Risk</h4>
+                                <p class="text-[10px] text-red-400/80">Additive markers</p>
+                            </div>
+                        </div>
+                        <span id="upf-count-display" class="text-lg font-extrabold text-red-400">0</span>
+                    </div>
+
+                    <div class="p-2.5 rounded-2xl bg-amber-950/20 border border-amber-500/20">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">🫐</span>
+                            <div>
+                                <h4 class="text-xs font-bold text-amber-300">Polyphenols</h4>
+                                <p class="text-[10px] text-amber-400/80">Berries, EVOO, dark choc</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 pt-2 border-t border-slate-800/60">
+                    <p class="text-[10px] text-slate-400 italic">"Diversify your gut microbiome."</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Natural Language Food Entry Box -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 border border-slate-800 shadow-xl">
+            <h3 class="text-base font-bold text-white mb-2 flex items-center gap-2">
+                ✍️ Log What You Ate
+            </h3>
+            <p class="text-xs text-slate-400 mb-4">Type naturally in plain English. AI will extract plant species, fermented foods, proteins, polyphenols, and UPFs automatically.</p>
+
+            <form id="log-form" class="space-y-4">
+                <div>
+                    <textarea id="raw-text-input" rows="3" required placeholder="e.g., Had greek yogurt with kefir, blueberries, walnuts, and a side of sourdough toast" class="w-full p-4 rounded-2xl bg-slate-950/80 border border-slate-800 text-slate-100 text-sm focus:outline-none focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/60 placeholder-slate-500 transition-all resize-none"></textarea>
+                </div>
+
+                <!-- Quick suggestion chips -->
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="text-slate-500 font-medium">Try quick entry:</span>
+                    <button type="button" data-text="A bowl of Greek yogurt with kefir, blueberries, walnuts, and chia seeds" class="quick-chip px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition-colors border border-slate-700/60">
+                        🥛 Kefir Yogurt Protein Bowl & Berries
+                    </button>
+                    <button type="button" data-text="Grilled salmon with broccoli, quinoa, extra virgin olive oil, and a side of kimchi" class="quick-chip px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition-colors border border-slate-700/60">
+                        🐟 Salmon, Quinoa, Broccoli & Kimchi
+                    </button>
+                </div>
+
+                <div class="flex justify-end pt-2">
+                    <button id="submit-btn" type="submit" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/25 transition-all flex items-center gap-2">
+                        <span id="btn-text">Audit Food Log</span>
+                        <svg id="btn-spinner" class="w-4 h-4 animate-spin text-slate-950 hidden" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Food Log Timeline & Audit Feed -->
+        <div class="space-y-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2 px-1">
+                📜 Today & Recent Audit History
+            </h3>
+
+            <div id="logs-container" class="space-y-3">
+                {% if recent_logs %}
+                    {% for log in recent_logs %}
+                        <div id="log-card-{{ log.id }}" class="glass-card rounded-2xl p-4 sm:p-5 border border-slate-800 transition-all duration-300">
+                            <div class="flex items-start justify-between gap-3 mb-3">
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-200">"{{ log.raw_text }}"</p>
+                                    <span class="text-xs text-slate-400">{{ log.timestamp }}</span>
+                                </div>
+                                <button onclick="deleteLog({{ log.id }})" class="text-slate-500 hover:text-red-400 p-1 rounded transition-colors" title="Delete entry">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            </div>
+                            <div class="space-y-2">
+                                {% for item in log['items'] %}
+                                    <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/50 border border-slate-800/80">
+                                        <div class="flex items-center gap-2">
+                                            {% if item.category == 'probiotic' %}
+                                                <span class="px-2 py-0.5 rounded-md text-xs font-semibold badge-probiotic">🧪 {{ item.food_name }}</span>
+                                            {% elif item.is_upf %}
+                                                <span class="px-2 py-0.5 rounded-md text-xs font-semibold badge-upf">⚠️ {{ item.food_name }}</span>
+                                            {% elif item.is_polyphenol_rich %}
+                                                <span class="px-2 py-0.5 rounded-md text-xs font-semibold badge-polyphenol">🫐 {{ item.food_name }}</span>
+                                            {% else %}
+                                                <span class="px-2 py-0.5 rounded-md text-xs font-semibold badge-plant">🌱 {{ item.food_name }}</span>
+                                            {% endif %}
+                                            {% if item.sub_category %}<span class="text-xs text-slate-400">({{ item.sub_category }})</span>{% endif %}
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            {% if item.is_protein %}
+                                                <span class="text-xs text-sky-300 font-medium bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20">💪 Protein {% if item.protein_type %}({{ item.protein_type }}){% endif %}</span>
+                                            {% endif %}
+                                            {% if item.is_polyphenol_rich %}
+                                                <span class="text-xs text-amber-400 font-medium bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">Polyphenol ⭐{{ item.polyphenol_score }}</span>
+                                            {% endif %}
+                                            {% if item.is_upf %}
+                                                <span class="text-xs text-red-400 font-medium bg-red-400/10 px-2 py-0.5 rounded border border-red-400/20" title="{{ item.upf_reasons }}">UPF Warning</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div id="empty-logs-state" class="glass-card rounded-2xl p-8 text-center border border-slate-800">
+                        <span class="text-3xl block mb-2">🥗</span>
+                        <h4 class="text-sm font-bold text-slate-300">No meal logs recorded yet</h4>
+                        <p class="text-xs text-slate-500 mt-1">Use the input box above to log your first microbiome entry!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Pass backend state to JavaScript -->
+    <script>
+        window.initialStats = {{ stats | tojson | safe }};
+    </script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
