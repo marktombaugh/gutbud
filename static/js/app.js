@@ -196,6 +196,32 @@ function updateUIWithStats(stats) {
             }
         }
     }
+
+    // 6. Weekly Polyphenols
+    const polyCountElem = document.getElementById("weekly-poly-count");
+    const polyScoreElem = document.getElementById("polyphenols-count-display");
+    if (stats.weekly_polyphenols) {
+        if (polyCountElem) polyCountElem.textContent = stats.weekly_polyphenols.count;
+        if (polyScoreElem) polyScoreElem.textContent = `${stats.weekly_polyphenols.total_score} pts`;
+    }
+
+    // 7. Weekly Vegetables (Sunday to Sunday)
+    const vegCountElem = document.getElementById("weekly-veg-count");
+    const vegListElem = document.getElementById("weekly-veg-list");
+    if (stats.weekly_vegetables) {
+        if (vegCountElem) vegCountElem.textContent = `${stats.weekly_vegetables.count} consumed`;
+        if (vegListElem) {
+            if (stats.weekly_vegetables.items && stats.weekly_vegetables.items.length > 0) {
+                vegListElem.innerHTML = stats.weekly_vegetables.items.map(item => `
+                    <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 inline-flex items-center gap-1">
+                        🥦 ${escapeHtml(item)}
+                    </span>
+                `).join('');
+            } else {
+                vegListElem.innerHTML = `<span class="text-xs text-slate-500 italic">No vegetables logged this week (Sun-Sun)</span>`;
+            }
+        }
+    }
 }
 
 function renderNewLog(log) {

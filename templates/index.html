@@ -157,28 +157,29 @@
                         <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
                             🛡️ Gut Audit
                         </h3>
-                        <span class="text-xs font-semibold text-slate-400">Today</span>
+                        <span class="text-xs font-semibold text-slate-400">Stats</span>
                     </div>
 
                     <div id="upf-alert-box" class="p-2.5 rounded-2xl bg-red-950/30 border border-red-500/30 mb-2.5 flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <span class="text-lg">⚠️</span>
                             <div>
-                                <h4 class="text-xs font-bold text-red-300">UPF Risk</h4>
+                                <h4 class="text-xs font-bold text-red-300">UPF Risk (Today)</h4>
                                 <p class="text-[10px] text-red-400/80">Additive markers</p>
                             </div>
                         </div>
                         <span id="upf-count-display" class="text-lg font-extrabold text-red-400">0</span>
                     </div>
 
-                    <div class="p-2.5 rounded-2xl bg-amber-950/20 border border-amber-500/20">
+                    <div class="p-2.5 rounded-2xl bg-amber-950/20 border border-amber-500/20 flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <span class="text-lg">🫐</span>
                             <div>
                                 <h4 class="text-xs font-bold text-amber-300">Polyphenols</h4>
-                                <p class="text-[10px] text-amber-400/80">Berries, EVOO, dark choc</p>
+                                <p class="text-[10px] text-amber-400/80">Weekly: <span id="weekly-poly-count" class="font-semibold">{{ stats.weekly_polyphenols['count'] if stats.weekly_polyphenols else 0 }}</span> items</p>
                             </div>
                         </div>
+                        <span id="polyphenols-count-display" class="text-lg font-extrabold text-amber-400" title="Weekly Polyphenol Score">{{ stats.weekly_polyphenols['total_score'] if stats.weekly_polyphenols else 0 }} pts</span>
                     </div>
                 </div>
 
@@ -187,6 +188,30 @@
                 </div>
             </div>
 
+        </div>
+
+        <!-- Weekly Vegetable Tracker (Sunday to Sunday) -->
+        <div class="glass-card rounded-3xl p-5 border border-slate-800">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                    🥦 Weekly Vegetables (Sun – Sun)
+                </h3>
+                <span id="weekly-veg-count" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                    {{ stats.weekly_vegetables['count'] if stats.weekly_vegetables else 0 }} consumed
+                </span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">All unique vegetables logged since Sunday:</p>
+            <div id="weekly-veg-list" class="flex flex-wrap gap-1.5">
+                {% if stats.weekly_vegetables and stats.weekly_vegetables['items'] %}
+                    {% for item in stats.weekly_vegetables['items'] %}
+                        <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 inline-flex items-center gap-1">
+                            🥦 {{ item }}
+                        </span>
+                    {% endfor %}
+                {% else %}
+                    <span class="text-xs text-slate-500 italic">No vegetables logged this week (Sun-Sun)</span>
+                {% endif %}
+            </div>
         </div>
 
         <!-- Natural Language Food Entry Box -->

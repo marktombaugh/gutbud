@@ -132,6 +132,34 @@ def get_microbiome_stats() -> Dict[str, Any]:
         fasting_res = cursor.fetchone()
         today_fasting = fasting_res if fasting_res else {"fasting_hours": 0.0, "is_achieved": False}
 
+        # 6. Weekly Polyphenols (last 7 days)
+        cursor.execute("""
+        SELECT COUNT(DISTINCT LOWER(food_name)) as count, SUM(polyphenol_score) as total_score, GROUP_CONCAT(DISTINCT food_name) as items
+        FROM parsed_items
+        WHERE is_polyphenol_rich = 1
+          AND created_at >= datetime('now', '-7 days', 'localtime');
+        """)
+        poly_res = cursor.fetchone()
+        weekly_poly_count = poly_res["count"] if poly_res and poly_res["count"] else 0
+        weekly_poly_score = poly_res["total_score"] if poly_res and poly_res["total_score"] else 0
+        weekly_poly_items = poly_res["items"].split(",") if poly_res and poly_res["items"] else []
+        weekly_poly_items = sorted(list(set([x.strip() for x in weekly_poly_items if x.strip()])))
+
+        # 7. Weekly Vegetables (Sunday to Sunday)
+        # SQLite's Sunday of current week local time:
+        # date('now', 'localtime', '-' || strftime('%w', 'now', 'localtime') || ' days')
+        cursor.execute("""
+        SELECT COUNT(DISTINCT LOWER(food_name)) as count, GROUP_CONCAT(DISTINCT food_name) as items
+        FROM parsed_items
+        WHERE (category = 'plant' AND (sub_category = 'vegetable' OR sub_category LIKE '%vegetable%'))
+          AND date(created_at) >= date('now', 'localtime', '-' || strftime('%w', 'now', 'localtime') || ' days')
+          AND date(created_at) < date('now', 'localtime', '-' || strftime('%w', 'now', 'localtime') || ' days', '+7 days');
+        """)
+        veg_res = cursor.fetchone()
+        weekly_veg_count = veg_res["count"] if veg_res and veg_res["count"] else 0
+        weekly_veg_items = veg_res["items"].split(",") if veg_res and veg_res["items"] else []
+        weekly_veg_items = sorted(list(set([x.strip() for x in weekly_veg_items if x.strip()])))
+
         return {
             "rolling_plants": {
                 "count": rolling_plants_count,
@@ -150,7 +178,16 @@ def get_microbiome_stats() -> Dict[str, Any]:
                 "items": today_proteins_list
             },
             "today_upf_count": today_upf_count,
-            "today_fasting": today_fasting
+            "today_fasting": today_fasting,
+            "weekly_polyphenols": {
+                "count": weekly_poly_count,
+                "total_score": weekly_poly_score,
+                "items": weekly_poly_items
+            },
+            "weekly_vegetables": {
+                "count": weekly_veg_count,
+                "items": weekly_veg_items
+            }
         }
 
 def log_fasting(date_str: str, hours: float) -> Dict[str, Any]:
